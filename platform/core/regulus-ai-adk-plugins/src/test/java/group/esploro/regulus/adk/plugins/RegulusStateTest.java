@@ -1,5 +1,6 @@
 package group.esploro.regulus.adk.plugins;
 
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -38,5 +39,19 @@ class RegulusStateTest {
         CallContext context = RegulusState.read(Map.of(RegulusState.ATTRIBUTE_PREFIX + "a", value)).build();
 
         assertThat(context.attributes()).containsExactly(Map.entry("a", expected));
+    }
+
+    // Same cases as the Python adapter test (test_state_mapping in
+    // adapters/python/tests/test_client.py).
+    @Test
+    void blankAttributeNamesAreDropped() {
+        assertThat(RegulusState.read(Map.of(RegulusState.ATTRIBUTE_PREFIX, "x")).build().attributes())
+                .isEmpty();
+        assertThat(RegulusState.read(Map.of(RegulusState.ATTRIBUTE_PREFIX + " ", "x")).build().attributes())
+                .isEmpty();
+        assertThat(RegulusState.read(Map.of(RegulusState.ATTRIBUTE_PREFIX + "first name", "true"))
+                        .build()
+                        .attributes())
+                .containsExactly(Map.entry("first name", "true"));
     }
 }

@@ -246,3 +246,9 @@ def test_state_mapping():
     assert rs.read({rs.ATTRIBUTE_PREFIX + "a": False})["attributes"] == {"a": "false"}
     assert rs.read({rs.ATTRIBUTE_PREFIX + "a": 1})["attributes"] == {"a": "1"}
     assert "attributes" not in rs.read({rs.ATTRIBUTE_PREFIX + "a": "  ", rs.ATTRIBUTE_PREFIX + "b": None})
+    # Same cases as the Java test (RegulusStateTest.blankAttributeNamesAreDropped).
+    assert "attributes" not in rs.read({rs.ATTRIBUTE_PREFIX: "x"})
+    assert "attributes" not in rs.read({rs.ATTRIBUTE_PREFIX + " ": "x"})
+    assert rs.read({rs.ATTRIBUTE_PREFIX + "first name": "true"})["attributes"] == {
+        "first name": "true"
+    }
